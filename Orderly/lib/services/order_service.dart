@@ -11,8 +11,7 @@ class OrderService {
 
 
   void createOrder({required String orderId, required RestaurantTable table}) {
-    // table must be available
-    //
+    
     if (table.status != TableStatus.available) {
       throw Exception('Table ${table.id} is not available.');
     }

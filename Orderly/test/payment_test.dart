@@ -15,6 +15,13 @@ void main(){
     expect(paymentService.payments[0].change, 10);
 
   });
+  test(' Not enough amount payment', () {
+    final paymentService = PaymentService();
+    
+
+    expect(() => paymentService.processPayment(paymentId: 'payment1', amountPaid: 100.0, totalOrderPrice: 200), throwsException);
+
+  });
 
  
   
