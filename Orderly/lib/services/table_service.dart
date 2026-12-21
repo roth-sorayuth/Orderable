@@ -1,42 +1,84 @@
 import 'package:orderly/models/restaurant_table.dart';
+import 'package:uuid/uuid.dart';
 
 class TableService {
   final List<RestaurantTable> tables = [];
+  final Uuid _uuid = Uuid();
 
+  RestaurantTable addTable({
+    String? id,
+    required int capacity,
+    TableStatus status = TableStatus.available,
+  }) {
+    String tableId = (id ?? _uuid.v4()).trim();
 
-
-  void addTable({required String id, required int capacity, TableStatus status = TableStatus.available}) {
-    RestaurantTable? table = _findTableOrNull(id: id);
-    if (table != null) {
-      throw Exception('Table with id $id already exists.');
+    if (capacity <= 0) {
+      throw Exception('Table capacity must bebigger than 0.');
     }
-    tables.add(RestaurantTable(id: id, capacity: capacity, status: status));
+
+    RestaurantTable? table = _findTableOrNull(id: tableId);
+    if (table != null) {
+      throw Exception('Table with id $tableId already exists.');
+    }
+
+    RestaurantTable newTable = RestaurantTable(
+      id: tableId,
+      capacity: capacity,
+      status: status,
+    );
+    tables.add(newTable);
+    return newTable;
   }
-  
 
   void removeTable({required String tableId}) {
     RestaurantTable? table = _findTableOrNull(id: tableId);
     if (table == null) {
       throw Exception('Table with id $tableId does not exist.');
     }
+    if (table.status == TableStatus.occupied) {
+      throw Exception('Cannot remove occupied table $tableId.');
+    }
     tables.remove(table);
+  }
+
+  void updateStatus({required String tableId, required TableStatus status}) {
+    RestaurantTable? table = _findTableOrNull(id: tableId);
+    if (table == null) {
+      throw Exception('Table with id $tableId does not exist.');
+    }
+    table.status = status;
   }
 
   RestaurantTable? getTable({required String tableId}) {
     return _findTableOrNull(id: tableId);
   }
 
+  List<RestaurantTable> getAvailableTables() {
+    List<RestaurantTable> result = [];
+    for (RestaurantTable table in tables) {
+      if (table.status == TableStatus.available) {
+        result.add(table);
+      }
+    }
+    return result;
+  }
 
-  
+  List<RestaurantTable> getOccupiedTables() {
+    List<RestaurantTable> result = [];
+    for (RestaurantTable table in tables) {
+      if (table.status == TableStatus.occupied) {
+        result.add(table);
+      }
+    }
+    return result;
+  }
 
   RestaurantTable? _findTableOrNull({required String id}) {
-    for(RestaurantTable t in tables) {
-      if (t.id == id) {
-        return t;
+    for (RestaurantTable table in tables) {
+      if (table.id == id) {
+        return table;
       }
     }
     return null;
   }
 }
-
-

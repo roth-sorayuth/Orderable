@@ -1,13 +1,19 @@
 
+
 class Payment {
   final String id;
+  final String orderId;
+  final double totalAmount;
   final double amountPaid;
-  double change ;
+  final double change;
+  final DateTime paidAt;
 
-  Payment({ required this.id, required this.amountPaid, this.change = 0.0});
-
-  
-
- 
-  
+  Payment({
+    required this.id,
+    required this.orderId,
+    required this.totalAmount,
+    required this.amountPaid,
+    required this.change,
+    DateTime? paidAt,
+  }) : paidAt = paidAt ?? DateTime.now();
 }

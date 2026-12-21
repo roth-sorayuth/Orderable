@@ -1,7 +1,10 @@
-A sample command-line application with an entrypoint in `bin/`, library code
-in `lib/`, and example unit test in `test/`.
+# Orderly
 
+Core POS domain logic (models, services, and unit tests) in pure Dart, ready to plug into a UI.
 
-1. Navigate to ./Orderable
+## Getting Started
 
-2.Run    dart pub get
+1. Navigate to `./Orderly`
+2. Run `dart pub get`
+3. Run `dart analyze`
+4. Run `dart test`
