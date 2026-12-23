@@ -1,31 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:orderly/UI/menu/menu_screen.dart';
-import 'package:orderly/UI/tables/tables_screen.dart';
-import 'package:orderly/services/menu_service.dart';
-import 'package:orderly/services/table_service.dart';
-import './UI/tables/tables_screen.dart';
+import 'services/menu_service.dart';
+import 'services/order_service.dart';
+import 'services/payment_service.dart';
+import 'services/table_service.dart';
+import 'ui/screen/orderable_app.dart';
 
 void main() {
   TableService tableService = TableService();
   MenuService menuService = MenuService();
-  runApp( 
-    MaterialApp(
-      title: 'Table',
-      home: MenuScreen(menuService: menuService)
-    )
-    
-    );
+  PaymentService paymentService = PaymentService();
+  OrderService orderService = OrderService(
+    tableService: tableService,
+    menuService: menuService,
+    paymentService: paymentService,
+  );
+
+  runApp(
+    OrderableApp(
+      tableService: tableService,
+      menuService: menuService,
+      paymentService: paymentService,
+      orderService: orderService,
+    ),
+  );
 }
-
-// class MyApp extends StatelessWidget {
-//    MyApp({super.key, });
-//   TableService tableService = TableService();
-//   // This widget is the root of your application.
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//      home: TablesScreen(tableService: tableService),
-//     );
-//   }
-// }
-
