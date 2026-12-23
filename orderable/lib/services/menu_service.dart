@@ -3,7 +3,20 @@ import 'package:orderly/utils/money.dart';
 import 'package:uuid/uuid.dart';
 
 class MenuService {
-  final List<MenuItem> menuItems = [];
+  final List<MenuItem> menuItems = [
+  MenuItem(id: 'M-001', name: 'Fried Rice', category: 'Main', price: 5.00),
+  MenuItem(id: 'M-002', name: 'Beef Burger', category: 'Main', price: 9.00),
+  MenuItem(id: 'M-003', name: 'Iced Latte', category: 'Drink', price: 3.50),
+  MenuItem(id: 'M-004', name: 'Mango Smoothie', category: 'Drink', price: 4.00),
+  MenuItem(id: 'M-005', name: 'French Fries', category: 'Side', price: 4.50),
+  MenuItem(
+    id: 'M-006',
+    name: 'Chocolate Cake',
+    category: 'Dessert',
+    price: 6.50,
+    isAvailable: false,
+  ),
+];
   final Uuid _uuid = Uuid();
 
   MenuItem addMenuItem({
