@@ -1,6 +1,9 @@
 
 import 'package:flutter/material.dart';
+import 'package:orderly/ui/screen/orders/order_form.dart';
+import 'package:orderly/ui/screen/orders/order_tile.dart';
 import '../../../services/order_service.dart';
+import '../../../models/order.dart';
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({super.key, required this.orderService});
@@ -14,6 +17,34 @@ class OrderScreen extends StatefulWidget {
 }
 
 class _OrderScreenState extends State<OrderScreen> {
+
+void onAddOrder(BuildContext context) async {
+  Order? newOrder = await Navigator.push<Order>(
+    context,
+    MaterialPageRoute(
+      builder: (builder) => OrderForm(
+        availableTables: widget.orderService.tableService.getAvailableTables(),
+        menuItems: widget.orderService.menuService.menuItems,
+      ),
+    ),
+  );
+
+  if (newOrder != null) {
+    Order created = widget.orderService.createOrder(
+      tableId: newOrder.tableId,
+    );
+    for (final item in newOrder.items) {
+      widget.orderService.addItemToOrder(
+        orderId: created.id,
+        menuItemId: item.menuItemId,
+        quantity: item.quantity,
+      );
+    }
+    setState(() {});
+  }
+}
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,13 +53,17 @@ class _OrderScreenState extends State<OrderScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () {
-              setState(() {});
-            },
+            onPressed:() => onAddOrder(context)
           ),
         ],
       ),
-      body: const Text('Orders content'),
+      body: ListView.builder(
+        itemCount: widget.orderService.orders.length,
+        itemBuilder: (context, index) {
+          final order = widget.orderService.orders[index];
+          return OrderTile(order: order,index: index);
+        },
+      ),
     );
   }
 }

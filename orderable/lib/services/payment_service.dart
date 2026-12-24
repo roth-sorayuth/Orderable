@@ -4,7 +4,16 @@ import 'package:uuid/uuid.dart';
 
 
 class PaymentService {
-  final List<Payment> payments = [];
+  final List<Payment> payments = [
+  Payment(
+    id: 'P-001',
+    orderId: 'O-002',
+    totalAmount: 25.00,
+    amountPaid: 30.00,
+    change: 5.00,
+  ),
+];
+
   final Uuid _uuid = Uuid();
 
   Payment processPayment({

@@ -8,13 +8,78 @@ import 'package:orderly/services/payment_service.dart';
 import 'package:orderly/services/table_service.dart';
 import 'package:orderly/utils/money.dart';
 import 'package:uuid/uuid.dart';
+const _uuid = Uuid();
 
 class OrderService {
-  final List<Order> orders = [];
+  final List<Order> orders = [
+  Order( tableId: '1')
+    ..items.addAll([
+      OrderItem(
+        id: '#1',
+        menuItemId: 'M-001',
+        nameSnapshot: 'Fried Rice',
+        priceSnapshot: 5.00,
+        quantity: 2,
+      ),
+      OrderItem(
+        id: '#2',
+        menuItemId: 'M-002',
+        nameSnapshot: 'Beef Burger',
+        priceSnapshot: 9.00,
+        quantity: 1,
+      ),
+      OrderItem(
+        id: '#3',
+        menuItemId: 'M-005',
+        nameSnapshot: 'French Fries',
+        priceSnapshot: 4.50,
+        quantity: 1,
+      ),
+    ]),
+
+  
+  Order(
+  
+    tableId: '#11',
+    status: OrderStatus.paid,
+    paymentId: 'P-001',
+    closedAt: DateTime.now(),
+  )..items.addAll([
+      OrderItem(
+        id: '#4',
+        menuItemId: 'M-002',
+        nameSnapshot: 'Beef Burger',
+        priceSnapshot: 9.00,
+        quantity: 2,
+      ),
+      OrderItem(
+        id: '#5',
+        menuItemId: 'M-003',
+        nameSnapshot: 'Iced Latte',
+        priceSnapshot: 3.50,
+        quantity: 2,
+      ),
+    ]),
+
+  
+  Order(
+   
+    tableId: '#12',
+    status: OrderStatus.cancelled,
+    closedAt: DateTime.now(),
+  )..items.addAll([
+      OrderItem(
+        id: '#6',
+        menuItemId: 'M-004',
+        nameSnapshot: 'Mango Smoothie',
+        priceSnapshot: 4.00,
+        quantity: 1,
+      ),
+    ]),
+];
   final TableService tableService;
   final MenuService menuService;
   final PaymentService paymentService;
-  final Uuid _uuid = Uuid();
 
   OrderService({
     required this.tableService,
@@ -23,12 +88,10 @@ class OrderService {
   });
 
   Order createOrder({String? orderId, required String tableId}) {
-    String id = (orderId ?? _uuid.v4()).trim();
+  
 
-    Order? existing = _findOrderOrNull(orderId: id);
-    if (existing != null) {
-      throw Exception('Order with id $id already exists.');
-    }
+  
+   
 
     RestaurantTable? table = tableService.getTable(tableId: tableId);
     if (table == null) {
@@ -39,7 +102,7 @@ class OrderService {
       throw Exception('Table $tableId is not available.');
     }
 
-    Order order = Order(id: id, tableId: tableId);
+    Order order = Order( tableId: tableId);
     orders.add(order);
     tableService.updateStatus(tableId: tableId, status: TableStatus.occupied);
     return order;

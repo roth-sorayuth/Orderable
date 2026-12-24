@@ -4,6 +4,7 @@ import '../../services/order_service.dart';
 import '../../services/payment_service.dart';
 import '../../services/table_service.dart';
 import 'welcome/welcome_screen.dart';
+import 'orders/orders_screen.dart';
 
 enum Screens { welcomeScreen, ordersScreen, tablesScreen, menuScreen }
 
@@ -62,7 +63,7 @@ class _OrderableAppState extends State<OrderableApp> {
       case Screens.welcomeScreen:
         return WelcomeScreen(onStartPressed: onStartPressed);
       case Screens.ordersScreen:
-        return const Center(child: Text('Orders Screen'));
+        return OrderScreen(orderService: widget.orderService);
       case Screens.tablesScreen:
         return const Center(child: Text('Tables Screen'));
       case Screens.menuScreen:
@@ -78,7 +79,7 @@ class _OrderableAppState extends State<OrderableApp> {
       title: 'Orderable',
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        backgroundColor: Color.fromARGB(255, 245, 247, 248),
+        backgroundColor: Color.fromARGB(255, 232, 233, 234),
         body: renderScreen(),
         bottomNavigationBar: showBottomNav
             ? BottomNavigationBar(

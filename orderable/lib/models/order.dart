@@ -1,6 +1,10 @@
 import 'package:orderly/models/order_item.dart';
 import 'package:orderly/utils/money.dart';
 
+import 'package:uuid/uuid.dart';
+ 
+const uuid = Uuid();
+
 enum OrderStatus { open, paid, cancelled }
 
 class Order {
@@ -13,13 +17,12 @@ class Order {
   DateTime? closedAt;
 
   Order({
-    required this.id,
     required this.tableId,
     this.status = OrderStatus.open,
     this.paymentId,
     DateTime? createdAt,
     this.closedAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now(), id = uuid.v4() ;
 
   double get totalAmount {
     double total = 0.0;

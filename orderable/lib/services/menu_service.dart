@@ -2,17 +2,21 @@ import 'package:orderly/models/menu_item.dart';
 import 'package:orderly/utils/money.dart';
 import 'package:uuid/uuid.dart';
 
+
+
+
+
 class MenuService {
   final List<MenuItem> menuItems = [
-  MenuItem(id: 'M-001', name: 'Fried Rice', category: 'Main', price: 5.00),
-  MenuItem(id: 'M-002', name: 'Beef Burger', category: 'Main', price: 9.00),
-  MenuItem(id: 'M-003', name: 'Iced Latte', category: 'Drink', price: 3.50),
-  MenuItem(id: 'M-004', name: 'Mango Smoothie', category: 'Drink', price: 4.00),
-  MenuItem(id: 'M-005', name: 'French Fries', category: 'Side', price: 4.50),
+  MenuItem(id: 'M-001', name: 'Fried Rice', category: MenuItemCategory.convenience, price: 5.00),
+  MenuItem(id: 'M-002', name: 'Beef Burger', category: MenuItemCategory.convenience, price: 9.00),
+  MenuItem(id: 'M-003', name: 'Iced Latte', category: MenuItemCategory.fruit, price: 3.50),
+  MenuItem(id: 'M-004', name: 'Mango Smoothie', category: MenuItemCategory.hygiene, price: 4.00),
+  MenuItem(id: 'M-005', name: 'French Fries', category: MenuItemCategory.meat, price: 4.50),
   MenuItem(
     id: 'M-006',
     name: 'Chocolate Cake',
-    category: 'Dessert',
+    category: MenuItemCategory.carbs,
     price: 6.50,
     isAvailable: false,
   ),
@@ -23,7 +27,7 @@ class MenuService {
     String? id,
     required String name,
     required double price,
-    required String category,
+    required MenuItemCategory category,
     bool isAvailable = true,
   }) {
     String itemId = (id ?? _uuid.v4()).trim();
@@ -37,7 +41,7 @@ class MenuService {
       id: itemId,
       name: name.trim(),
       price: roundMoney(price),
-      category: category.trim(),
+      category: category,
       isAvailable: isAvailable,
     );
     menuItems.add(item);
@@ -77,7 +81,7 @@ class MenuService {
   void updateMenuItem({
     required String id,
     String? name,
-    String? category,
+    MenuItemCategory? category,
     double? price,
     bool? isAvailable,
   }) {
@@ -92,10 +96,7 @@ class MenuService {
       menuItem.name = name.trim();
     }
     if (category != null) {
-      if (category.trim().isEmpty) {
-        throw Exception('Category cannot be empty.');
-      }
-      menuItem.category = category.trim();
+      menuItem.category = category;
     }
     if (price != null) {
       if (price.isNaN || price < 0) {
@@ -122,24 +123,14 @@ class MenuService {
     return result;
   }
 
-  List<String> getCategories() {
-    List<String> result = [];
-    for (MenuItem item in menuItems) {
-      if (!result.contains(item.category)) {
-        result.add(item.category);
-      }
-    }
-    return result;
-  }
+  
 
-  List<MenuItem> getByCategory(String category) {
-    if (category.trim().isEmpty) {
-      throw Exception('Category cannot be empty.');
-    }
-    String target = category.trim().toLowerCase();
+  List<MenuItem> getByCategory(MenuItemCategory category) {
+    
+    MenuItemCategory target = category;
     List<MenuItem> result = [];
     for (MenuItem item in menuItems) {
-      if (item.category.toLowerCase() == target) {
+      if (item.category == target) {
         result.add(item);
       }
     }
