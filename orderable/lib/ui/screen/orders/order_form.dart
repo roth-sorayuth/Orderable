@@ -32,22 +32,23 @@ class _OrderFormState extends State<OrderForm> {
     }
     return roundMoney(total);
   }
+  
 
-  bool get isFormValid {
-    return selectedTableId != null;
+    bool get isFormValid {
+    return selectedTableId != null && items.isNotEmpty;
   }
 
   void onAddItem() async {
-    List<OrderItem>? picked = await Navigator.push<List<OrderItem>>(
+    List<OrderItem>? pickedItem = await Navigator.push<List<OrderItem>>(
       context,
       MaterialPageRoute(
         builder: (context) => MenuPickerScreen(menuItems: widget.menuItems),
       ),
     );
 
-    if (picked != null) {
+    if (pickedItem != null) {
       setState(() {
-        for (OrderItem newItem in picked) {
+        for (OrderItem newItem in pickedItem) {
           bool found = false;
           for (OrderItem existing in items) {
             if (existing.menuItemId == newItem.menuItemId &&
@@ -99,9 +100,11 @@ class _OrderFormState extends State<OrderForm> {
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+
             children: [
               Row(
                 children: [
+                  
                   IconButton(
                     onPressed: onCancel,
                     icon: const Icon(Icons.chevron_left, size: 28),

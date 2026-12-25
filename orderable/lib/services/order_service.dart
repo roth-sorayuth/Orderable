@@ -87,12 +87,13 @@ class OrderService {
     required this.paymentService,
   });
 
-  Order createOrder({String? orderId, required String tableId}) {
-  
 
   
-   
 
+  Order createOrder({
+    required String tableId,
+    required List<OrderItem> items,
+  }) {
     RestaurantTable? table = tableService.getTable(tableId: tableId);
     if (table == null) {
       throw Exception('Table with id $tableId does not exist.');
@@ -101,10 +102,34 @@ class OrderService {
         getOpenOrderForTable(tableId: tableId) != null) {
       throw Exception('Table $tableId is not available.');
     }
+    if (items.isEmpty) {
+      throw Exception('Order must have at least 1 item.');
+    }
 
-    Order order = Order( tableId: tableId);
+    for (OrderItem item in items) {
+      if (item.quantity <= 0) {
+        throw Exception('Quantity must be greater than 0.');
+      }
+      MenuItem? menuItem = menuService.getMenuItem(id: item.menuItemId);
+      if (menuItem == null) {
+        throw Exception('Menu item with id ${item.menuItemId} does not exist.');
+      }
+      if (!menuItem.isAvailable) {
+        throw Exception('Item ${menuItem.name} is not available.');
+      }
+    }
+
+    Order order = Order(tableId: tableId);
     orders.add(order);
     tableService.updateStatus(tableId: tableId, status: TableStatus.occupied);
+
+    for (OrderItem item in items) {
+      addItemToOrder(
+        orderId: order.id,
+        menuItemId: item.menuItemId,
+        quantity: item.quantity,
+      );
+    }
     return order;
   }
 
