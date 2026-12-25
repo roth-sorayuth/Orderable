@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
+import 'package:flutter/cupertino.dart';
 
 class MenuItemTile extends StatelessWidget {
   const MenuItemTile({
@@ -32,15 +33,25 @@ class MenuItemTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Switch(value: menuItem.isAvailable, onChanged: onAvailableChaned),
-            IconButton(
+            CupertinoSwitch(
+              value: menuItem.isAvailable,
+              activeTrackColor: Colors.green,
+              onChanged: onAvailableChaned,
+            ),
+            SizedBox(width: 8,),
+            OutlinedButton(
               onPressed: onEdit,
-              icon: const Icon(Icons.edit),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              child: const Text("Edit"),
             ),
 
             IconButton(
               onPressed: onRemove,
-              icon: const Icon(Icons.delete, color: Colors.red),
+              icon: const Icon(Icons.close, color: Colors.red),
             ),
             
           ],
