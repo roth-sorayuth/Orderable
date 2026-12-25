@@ -15,7 +15,10 @@ class OrderTile extends StatelessWidget {
       padding: EdgeInsets.all(16),
       
       child: ListTile(
-    
+        shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+    side: const BorderSide(color: Color(0xFF2A2A2A), width: 0.5),
+  ),
         title: Text('Order #${index+1}'),
         subtitle: Text('Table ${order.tableId}'),
         trailing: Column(

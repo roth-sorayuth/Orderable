@@ -1,11 +1,11 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 import 'package:orderly/models/order.dart';
 import 'package:orderly/models/order_item.dart';
 import 'package:orderly/models/restaurant_table.dart';
 import 'package:orderly/utils/money.dart';
+
+import 'menu_picker_screen.dart';
 
 class OrderForm extends StatefulWidget {
   const OrderForm({
@@ -38,7 +38,33 @@ class _OrderFormState extends State<OrderForm> {
   }
 
   void onAddItem() async {
-    
+    List<OrderItem>? picked = await Navigator.push<List<OrderItem>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MenuPickerScreen(menuItems: widget.menuItems),
+      ),
+    );
+
+    if (picked != null) {
+      setState(() {
+        for (OrderItem newItem in picked) {
+          bool found = false;
+          for (OrderItem existing in items) {
+            if (existing.menuItemId == newItem.menuItemId &&
+                existing.nameSnapshot == newItem.nameSnapshot &&
+                roundMoney(existing.priceSnapshot) ==
+                    roundMoney(newItem.priceSnapshot)) {
+              existing.quantity += newItem.quantity;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            items.add(newItem);
+          }
+        }
+      });
+    }
   }
 
   void updateQuantity(OrderItem item, int newQuantity) {
@@ -52,8 +78,7 @@ class _OrderFormState extends State<OrderForm> {
   }
 
   void onCreate() {
-  
-    if(!isFormValid){
+    if (!isFormValid) {
       return;
     }
     Order newOrder = Order(tableId: selectedTableId!);
@@ -104,20 +129,19 @@ class _OrderFormState extends State<OrderForm> {
                       const Text(
                         'Table',
                         style: TextStyle(
-                          fontSize: 13,
-
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFF2A2A2A)),
                         ),
                         child: DropdownButtonHideUnderline(
-                          
                           child: DropdownButton<String>(
-                            
                             padding: EdgeInsets.only(left: 12, right: 12),
                             isExpanded: true,
                             hint: const Text('Select table'),
@@ -167,7 +191,7 @@ class _OrderFormState extends State<OrderForm> {
                             ),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: const Color(0xFFD1D5DB),
+                                color: const Color.fromARGB(255, 22, 23, 23),
                               ),
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -219,8 +243,20 @@ class _OrderFormState extends State<OrderForm> {
                           ),
                       const SizedBox(height: 20),
 
-                     ElevatedButton(onPressed: onAddItem,
-                      child: Text('Add Item')),
+                      ElevatedButton(
+                        onPressed: onAddItem,
+                        style: ElevatedButton.styleFrom(
+                          side: const BorderSide(
+                            color: Color(0xFF2A2A2A),
+                            width: 1,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+
+                        child: Text('Add Item'),
+                      ),
 
                       const SizedBox(height: 20),
 
@@ -254,11 +290,24 @@ class _OrderFormState extends State<OrderForm> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-              ElevatedButton(onPressed: onCancel, child: Text("Cancel")),
-                  SizedBox(width: 10,),
-                  ElevatedButton(onPressed: isFormValid? onCreate : null, child: Text("Save")),
+                  ElevatedButton(
+                    onPressed: onCancel,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 193, 194, 195),
+                    ),
+                    child: Text("Cancel", style: TextStyle(color: Colors.white)),
+                  ),
+                  SizedBox(width: 10),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                    ),
+
+                    onPressed: isFormValid ? onCreate : null,
+                    child: Text("Save", style: TextStyle(color: Colors.white)),
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         ),
