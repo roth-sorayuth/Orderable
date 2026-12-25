@@ -82,12 +82,31 @@ class _MenuScreenState extends State<MenuScreen> {
         itemBuilder: (context, index) {
           MenuItem menuItem = allMenu[index];
 
-          return MenuItemTile(
+          return Dismissible(
+          key: ValueKey(menuItem.id),
+
+          direction: DismissDirection.endToStart,
+
+          background: Container(
+            color: Colors.red,
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            child: const Icon(
+              Icons.delete,
+              color: Colors.white,
+            ),
+          ),
+
+          onDismissed: (direction) {
+            onRemoveMenu(menuItem);
+          },
+
+          child: MenuItemTile(
             menuItem: menuItem,
-            onAvailableChaned: (value) => {
+            onAvailableChaned: (value) {
               setState(() {
-                menuItem.isAvailable=value;
-              })
+                menuItem.isAvailable = value;
+              });
             },
             onEdit: () {
               onEditMenu(menuItem);
@@ -95,8 +114,9 @@ class _MenuScreenState extends State<MenuScreen> {
             onRemove: () {
               onRemoveMenu(menuItem);
             },
-          );
-        },
+          ),
+        );
+                },
       );
     }
 
@@ -106,12 +126,16 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      
       appBar: AppBar(
+        
         title: const Text("Menu"),
         actions: [
-          IconButton(
+          
+          ElevatedButton(
             onPressed: onCreated,
-            icon: const Icon(Icons.add),
+
+            child: Text("Add"),
           ),
         ],
       ),
