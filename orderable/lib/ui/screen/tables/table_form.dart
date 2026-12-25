@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:orderly/models/restaurant_table.dart';
 
 class TableForm extends StatefulWidget {
-  const TableForm({super.key});
+  const TableForm({super.key,  this.restaurantTable});
+
+  final RestaurantTable? restaurantTable;
 
   @override
   State<TableForm> createState() => _TableFormState();
@@ -13,6 +15,17 @@ class _TableFormState extends State<TableForm> {
 
   final tableController = TextEditingController();
   final capacityController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.restaurantTable != null) {
+      tableController.text = widget.restaurantTable!.id;
+      capacityController.text = widget.restaurantTable!.capacity.toString();
+      
+    }
+  }
 
   String? validateTable(String? value) {
   if (value == null || value.isEmpty) {
@@ -49,20 +62,25 @@ class _TableFormState extends State<TableForm> {
 }
 
   void onSave() {
-    if (_formKey.currentState!.validate()) {
-      final table = RestaurantTable(id: tableController.text, capacity: int.parse(capacityController.text));
-      Navigator.pop(context,table);
-    }
+  if (_formKey.currentState!.validate()) {
+    final old = widget.restaurantTable;
+    final table = RestaurantTable(
+      id: tableController.text,
+      capacity: int.parse(capacityController.text),
+      status: old?.status ?? TableStatus.available,
+    );
+    Navigator.pop(context, table);
   }
+}
 
   void onCancelPressed() {
-    Navigator.pop(context,RestaurantTable);
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("New table")),
+      appBar: AppBar(title:Text(widget.restaurantTable==null? "New Table": "Edit table") ,),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -70,10 +88,7 @@ class _TableFormState extends State<TableForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                "Add a new table",
-                style: TextStyle(fontSize: 20),
-              ),
+              
 
               TextFormField(
                 controller: tableController,

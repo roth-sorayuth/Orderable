@@ -116,7 +116,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
               ),
 
               DropdownButtonFormField<MenuItemCategory>(
-                value: selectedCategory,
+                
                 decoration: const InputDecoration(labelText: "Category"),
                 items: MenuItemCategory.values.map((category) {
                   return DropdownMenuItem(

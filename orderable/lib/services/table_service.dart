@@ -46,13 +46,23 @@ class TableService {
     tables.remove(table);
   }
 
+void updateTable(String oldId, RestaurantTable updatedTable) {
+    final index = tables.indexWhere((t) => t.id == oldId);
+    if (index != -1) tables[index] = updatedTable;
+  }
+
   void updateStatus({required String tableId, required TableStatus status}) {
-    RestaurantTable? table = _findTableOrNull(id: tableId);
-    if (table == null) {
+    final index = tables.indexWhere((t) => t.id == tableId);
+    if (index == -1) {
       throw Exception('Table with id $tableId does not exist.');
     }
-    table.status = status;
+    tables[index] = RestaurantTable(
+      id: tableId,
+      capacity: tables[index].capacity,
+      status: status,
+    );
   }
+
 
   RestaurantTable? getTable({required String tableId}) {
     return _findTableOrNull(id: tableId);

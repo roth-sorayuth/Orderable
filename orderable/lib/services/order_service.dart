@@ -8,75 +8,35 @@ import 'package:orderly/services/payment_service.dart';
 import 'package:orderly/services/table_service.dart';
 import 'package:orderly/utils/money.dart';
 import 'package:uuid/uuid.dart';
+
 const _uuid = Uuid();
 
 class OrderService {
   final List<Order> orders = [
-  Order( tableId: '1')
-    ..items.addAll([
-      OrderItem(
-        id: '#1',
-        menuItemId: 'M-001',
-        nameSnapshot: 'Fried Rice',
-        priceSnapshot: 5.00,
-        quantity: 2,
-      ),
-      OrderItem(
-        id: '#2',
-        menuItemId: 'M-002',
-        nameSnapshot: 'Beef Burger',
-        priceSnapshot: 9.00,
-        quantity: 1,
-      ),
-      OrderItem(
-        id: '#3',
-        menuItemId: 'M-005',
-        nameSnapshot: 'French Fries',
-        priceSnapshot: 4.50,
-        quantity: 1,
-      ),
-    ]),
+    Order(tableId: '#1')
+      ..items.addAll([
+        OrderItem(id: '#1', menuItemId: 'M-001', nameSnapshot: 'Fried Rice', priceSnapshot: 5.00, quantity: 2),
+        OrderItem(id: '#2', menuItemId: 'M-002', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 1),
+        OrderItem(id: '#3', menuItemId: 'M-005', nameSnapshot: 'French Fries', priceSnapshot: 4.50, quantity: 1),
+      ]),
+    Order(
+      tableId: '#11',
+      status: OrderStatus.paid,
+      paymentId: 'P-001',
+      closedAt: DateTime.now(),
+    )..items.addAll([
+        OrderItem(id: '#4', menuItemId: 'M-002', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 2),
+        OrderItem(id: '#5', menuItemId: 'M-003', nameSnapshot: 'Iced Latte', priceSnapshot: 3.50, quantity: 2),
+      ]),
+    Order(
+      tableId: '#12',
+      status: OrderStatus.cancelled,
+      closedAt: DateTime.now(),
+    )..items.addAll([
+        OrderItem(id: '#6', menuItemId: 'M-004', nameSnapshot: 'Mango Smoothie', priceSnapshot: 4.00, quantity: 1),
+      ]),
+  ];
 
-  
-  Order(
-  
-    tableId: '#11',
-    status: OrderStatus.paid,
-    paymentId: 'P-001',
-    closedAt: DateTime.now(),
-  )..items.addAll([
-      OrderItem(
-        id: '#4',
-        menuItemId: 'M-002',
-        nameSnapshot: 'Beef Burger',
-        priceSnapshot: 9.00,
-        quantity: 2,
-      ),
-      OrderItem(
-        id: '#5',
-        menuItemId: 'M-003',
-        nameSnapshot: 'Iced Latte',
-        priceSnapshot: 3.50,
-        quantity: 2,
-      ),
-    ]),
-
-  
-  Order(
-   
-    tableId: '#12',
-    status: OrderStatus.cancelled,
-    closedAt: DateTime.now(),
-  )..items.addAll([
-      OrderItem(
-        id: '#6',
-        menuItemId: 'M-004',
-        nameSnapshot: 'Mango Smoothie',
-        priceSnapshot: 4.00,
-        quantity: 1,
-      ),
-    ]),
-];
   final TableService tableService;
   final MenuService menuService;
   final PaymentService paymentService;
@@ -85,10 +45,11 @@ class OrderService {
     required this.tableService,
     required this.menuService,
     required this.paymentService,
-  });
-
-
-  
+  }) {
+    for (final order in getActiveOrders()) {
+      _setTableStatus(order.tableId, TableStatus.occupied);
+    }
+  }
 
   Order createOrder({
     required String tableId,
@@ -110,18 +71,11 @@ class OrderService {
       if (item.quantity <= 0) {
         throw Exception('Quantity must be greater than 0.');
       }
-      MenuItem? menuItem = menuService.getMenuItem(id: item.menuItemId);
-      if (menuItem == null) {
-        throw Exception('Menu item with id ${item.menuItemId} does not exist.');
-      }
-      if (!menuItem.isAvailable) {
-        throw Exception('Item ${menuItem.name} is not available.');
-      }
+      _getAvailableMenuItem(item.menuItemId);
     }
 
     Order order = Order(tableId: tableId);
     orders.add(order);
-    tableService.updateStatus(tableId: tableId, status: TableStatus.occupied);
 
     for (OrderItem item in items) {
       addItemToOrder(
@@ -130,24 +84,16 @@ class OrderService {
         quantity: item.quantity,
       );
     }
+
+    _setTableStatus(tableId, TableStatus.occupied);
     return order;
   }
 
   void cancelOrder({required String orderId}) {
-    Order? order = _findOrderOrNull(orderId: orderId);
-    if (order == null) {
-      throw Exception('Order with id $orderId does not exist.');
-    }
-    if (order.status != OrderStatus.open) {
-      throw Exception('Only open orders can be cancelled.');
-    }
-
+    final order = _getOpenOrder(orderId);
     order.status = OrderStatus.cancelled;
     order.closedAt = DateTime.now();
-    tableService.updateStatus(
-      tableId: order.tableId,
-      status: TableStatus.available,
-    );
+    _setTableStatus(order.tableId, TableStatus.available);
   }
 
   void addItemToOrder({
@@ -155,24 +101,12 @@ class OrderService {
     required String menuItemId,
     int quantity = 1,
   }) {
-    Order? order = _findOrderOrNull(orderId: orderId);
-    if (order == null) {
-      throw Exception('Order with id $orderId does not exist.');
-    }
-    if (order.status != OrderStatus.open) {
-      throw Exception('Items can only be added to open orders.');
-    }
+    final order = _getOpenOrder(orderId);
     if (quantity <= 0) {
       throw Exception('Quantity must be greater than 0.');
     }
 
-    MenuItem? menuItem = menuService.getMenuItem(id: menuItemId);
-    if (menuItem == null) {
-      throw Exception('Menu item with id $menuItemId does not exist.');
-    }
-    if (!menuItem.isAvailable) {
-      throw Exception('Item ${menuItem.name} is not available.');
-    }
+    final menuItem = _getAvailableMenuItem(menuItemId);
 
     for (OrderItem item in order.items) {
       if (item.menuItemId == menuItem.id &&
@@ -183,14 +117,13 @@ class OrderService {
       }
     }
 
-    OrderItem newItem = OrderItem(
+    order.items.add(OrderItem(
       id: _uuid.v4(),
       menuItemId: menuItem.id,
       nameSnapshot: menuItem.name,
       priceSnapshot: menuItem.price,
       quantity: quantity,
-    );
-    order.items.add(newItem);
+    ));
   }
 
   void updateItemQuantity({
@@ -198,22 +131,12 @@ class OrderService {
     required String orderItemId,
     required int quantity,
   }) {
-    Order? order = _findOrderOrNull(orderId: orderId);
-    if (order == null) {
-      throw Exception('Order with id $orderId does not exist.');
-    }
-    if (order.status != OrderStatus.open) {
-      throw Exception('Items can only be updated in open orders.');
-    }
+    final order = _getOpenOrder(orderId);
     if (quantity < 0) {
       throw Exception('Quantity cannot be negative.');
     }
 
-    OrderItem? item = _findOrderItemOrNull(order, orderItemId);
-    if (item == null) {
-      throw Exception('Order item with id $orderItemId does not exist.');
-    }
-
+    final item = _getOrderItem(order, orderItemId);
     if (quantity == 0) {
       order.items.remove(item);
     } else {
@@ -225,20 +148,8 @@ class OrderService {
     required String orderId,
     required String orderItemId,
   }) {
-    Order? order = _findOrderOrNull(orderId: orderId);
-    if (order == null) {
-      throw Exception('Order with id $orderId does not exist.');
-    }
-    if (order.status != OrderStatus.open) {
-      throw Exception('Items can only be removed from open orders.');
-    }
-
-    OrderItem? item = _findOrderItemOrNull(order, orderItemId);
-    if (item == null) {
-      throw Exception('Order item with id $orderItemId does not exist.');
-    }
-
-    order.items.remove(item);
+    final order = _getOpenOrder(orderId);
+    order.items.remove(_getOrderItem(order, orderItemId));
   }
 
   void payOrder({
@@ -246,18 +157,9 @@ class OrderService {
     String? paymentId,
     required double amountPaid,
   }) {
-    Order? order = _findOrderOrNull(orderId: orderId);
-    if (order == null) {
-      throw Exception('Order with id $orderId does not exist.');
-    }
-    if (order.status != OrderStatus.open) {
-      throw Exception('Only open orders can be paid.');
-    }
+    final order = _getOpenOrder(orderId);
     if (order.items.isEmpty) {
       throw Exception('Cannot pay an empty order.');
-    }
-    if (tableService.getTable(tableId: order.tableId) == null) {
-      throw Exception('Table with id ${order.tableId} does not exist.');
     }
 
     Payment payment = paymentService.processPayment(
@@ -270,14 +172,14 @@ class OrderService {
     order.paymentId = payment.id;
     order.status = OrderStatus.paid;
     order.closedAt = DateTime.now();
-    tableService.updateStatus(
-      tableId: order.tableId,
-      status: TableStatus.available,
-    );
+    _setTableStatus(order.tableId, TableStatus.available);
   }
 
   Order? getOrder({required String orderId}) {
-    return _findOrderOrNull(orderId: orderId);
+    for (Order order in orders) {
+      if (order.id == orderId) return order;
+    }
+    return null;
   }
 
   Order? getOpenOrderForTable({required String tableId}) {
@@ -289,41 +191,43 @@ class OrderService {
     return null;
   }
 
-  List<Order> getActiveOrders() {
-    List<Order> result = [];
-    for (Order order in orders) {
-      if (order.status == OrderStatus.open) {
-        result.add(order);
-      }
+  List<Order> getActiveOrders() =>
+      orders.where((o) => o.status == OrderStatus.open).toList();
+
+  List<Order> getOrderHistory() =>
+      orders.where((o) => o.status != OrderStatus.open).toList();
+
+  Order _getOpenOrder(String orderId) {
+    final order = getOrder(orderId: orderId);
+    if (order == null) {
+      throw Exception('Order with id $orderId does not exist.');
     }
-    return result;
+    if (order.status != OrderStatus.open) {
+      throw Exception('Order $orderId is not open.');
+    }
+    return order;
   }
 
-  List<Order> getOrderHistory() {
-    List<Order> result = [];
-    for (Order order in orders) {
-      if (order.status != OrderStatus.open) {
-        result.add(order);
-      }
-    }
-    return result;
-  }
-
-  Order? _findOrderOrNull({required String orderId}) {
-    for (Order order in orders) {
-      if (order.id == orderId) {
-        return order;
-      }
-    }
-    return null;
-  }
-
-  OrderItem? _findOrderItemOrNull(Order order, String orderItemId) {
+  OrderItem _getOrderItem(Order order, String orderItemId) {
     for (OrderItem item in order.items) {
-      if (item.id == orderItemId) {
-        return item;
-      }
+      if (item.id == orderItemId) return item;
     }
-    return null;
+    throw Exception('Order item with id $orderItemId does not exist.');
+  }
+
+    MenuItem _getAvailableMenuItem(String menuItemId) {
+    final menuItem = menuService.getMenuItem(id: menuItemId);
+    if (menuItem == null) {
+      throw Exception('Menu item with id $menuItemId does not exist.');
+    }
+    if (!menuItem.isAvailable) {
+      throw Exception('Item ${menuItem.name} is not available.');
+    }
+    return menuItem;
+  }
+
+  void _setTableStatus(String tableId, TableStatus status) {
+    if (tableService.getTable(tableId: tableId) == null) return;
+    tableService.updateStatus(tableId: tableId, status: status);
   }
 }

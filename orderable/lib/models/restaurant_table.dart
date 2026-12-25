@@ -1,8 +1,8 @@
 enum TableStatus { available, occupied }
 
 class RestaurantTable {
-  final String id;
-  final int capacity;
+   String id;
+   int capacity;
   TableStatus status;
 
   RestaurantTable({
