@@ -10,8 +10,13 @@ class TableTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  GestureDetector(
+    return  Padding(
+      padding: EdgeInsets.all(12),
         child: ListTile(
+          shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+    side: const BorderSide(color: Color(0xFF2A2A2A), width: 0.5),
+  ),
             title: Text("Table ${restaurantTable.id}",),
             subtitle: Text("${restaurantTable.capacity} seats"),
             trailing:Text(restaurantTable.status.name),
