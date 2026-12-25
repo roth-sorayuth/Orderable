@@ -20,7 +20,7 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
   final List<OrderItem> pickedItems = [];
 
   int getQuantity(String menuItemId) {
-    return quantities[menuItemId] ?? 0;
+    return quantities[menuItemId] ?? 1;
   }
 
   void increaseQuantity(String menuItemId) {
@@ -31,7 +31,7 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
 
   void decreaseQuantity(String menuItemId) {
     int current = getQuantity(menuItemId);
-    if (current >= 1) {
+    if (current > 1) {
       setState(() {
         quantities[menuItemId] = current - 1;
       });
@@ -40,6 +40,7 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
 
   void onAddItem(MenuItem menuItem) {
     int qty = getQuantity(menuItem.id);
+    if (qty <= 0) return;
 
     setState(() {
       

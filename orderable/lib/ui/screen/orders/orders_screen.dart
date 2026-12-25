@@ -29,19 +29,15 @@ void onAddOrder(BuildContext context) async {
     ),
   );
 
-  if (newOrder != null) {
-    Order created = widget.orderService.createOrder(
-      tableId: newOrder.tableId,
-    );
-    for (final item in newOrder.items) {
-      widget.orderService.addItemToOrder(
-        orderId: created.id,
-        menuItemId: item.menuItemId,
-        quantity: item.quantity,
+  
+     if (newOrder != null) {
+      widget.orderService.createOrder(
+        tableId: newOrder.tableId,
+        items: newOrder.items,
       );
+      setState(() {});
     }
-    setState(() {});
-  }
+  
 }
 
 
@@ -49,12 +45,20 @@ void onAddOrder(BuildContext context) async {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        
         title: const Text('Orders'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed:() => onAddOrder(context)
-          ),
+          
+
+          ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.all(12),
+                                
+                            ),
+            onPressed: () => onAddOrder(context), 
+                        child: Text('Add order'),
+                        ),
+
         ],
       ),
       body: ListView.builder(
