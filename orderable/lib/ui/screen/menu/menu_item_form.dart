@@ -1,9 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 
 class MenuItemForm extends StatefulWidget {
-  const MenuItemForm({super.key});
+  const MenuItemForm({super.key, this.menuItem});
+
+  final MenuItem? menuItem;
 
   @override
   State<MenuItemForm> createState() => _MenuItemFormState();
@@ -18,7 +19,18 @@ class _MenuItemFormState extends State<MenuItemForm> {
 
   MenuItemCategory? selectedCategory;
 
-  // Validate ID
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.menuItem != null) {
+      menuIdController.text = widget.menuItem!.id;
+      menuNameController.text = widget.menuItem!.name;
+      menuPriceController.text = widget.menuItem!.price.toString();
+      selectedCategory = widget.menuItem!.category;
+    }
+  }
+
   String? validateMenuId(String? value) {
     if (value == null || value.isEmpty) {
       return "Enter menu ID";
@@ -31,7 +43,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
     return null;
   }
 
-  // Validate Name
   String? validateMenuName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return "Enter menu name";
@@ -40,16 +51,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
     return null;
   }
 
-  // Validate Category
-  String? validateMenuCategory(MenuItemCategory? value) {
-    if (value == null) {
-      return "Select menu category";
-    }
-
-    return null;
-  }
-
-  // Validate Price
   String? validateMenuPrice(String? value) {
     if (value == null || value.isEmpty) {
       return "Enter menu price";
@@ -57,18 +58,13 @@ class _MenuItemFormState extends State<MenuItemForm> {
 
     double? price = double.tryParse(value);
 
-    if (price == null) {
-      return "Price must be a number";
-    }
-
-    if (price <= 0) {
-      return "Price must be greater than 0";
+    if (price == null || price <= 0) {
+      return "Enter a valid price";
     }
 
     return null;
   }
 
-  // Save Menu
   void onSave() {
     if (_formKey.currentState!.validate()) {
       final menu = MenuItem(
@@ -76,6 +72,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
         name: menuNameController.text,
         category: selectedCategory!,
         price: double.parse(menuPriceController.text),
+        isAvailable: widget.menuItem?.isAvailable ?? true,
       );
 
       Navigator.pop(context, menu);
@@ -94,7 +91,9 @@ class _MenuItemFormState extends State<MenuItemForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("New Menu"),
+        title: Text(
+          widget.menuItem == null ? "New Menu" : "Edit Menu",
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(20),
@@ -103,34 +102,22 @@ class _MenuItemFormState extends State<MenuItemForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                "Add a new Menu",
-                style: TextStyle(fontSize: 20),
-              ),
-
-              // ID
               TextFormField(
                 controller: menuIdController,
-                decoration: const InputDecoration(
-                  labelText: "ID",
-                ),
+                decoration: const InputDecoration(labelText: "ID"),
                 validator: validateMenuId,
+                readOnly: widget.menuItem != null,
               ),
 
-              // Name
               TextFormField(
                 controller: menuNameController,
-                decoration: const InputDecoration(
-                  labelText: "Name",
-                ),
+                decoration: const InputDecoration(labelText: "Name"),
                 validator: validateMenuName,
               ),
 
-              // Category Dropdown
               DropdownButtonFormField<MenuItemCategory>(
-                decoration: const InputDecoration(
-                  labelText: "Category",
-                ),
+                value: selectedCategory,
+                decoration: const InputDecoration(labelText: "Category"),
                 items: MenuItemCategory.values.map((category) {
                   return DropdownMenuItem(
                     value: category,
@@ -142,36 +129,32 @@ class _MenuItemFormState extends State<MenuItemForm> {
                     selectedCategory = value;
                   });
                 },
-                validator: validateMenuCategory,
+                validator: (value) {
+                  if (value == null) {
+                    return "Select category";
+                  }
+                  return null;
+                },
               ),
 
-              // Price
               TextFormField(
                 controller: menuPriceController,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: "Price",
-                ),
+                decoration: const InputDecoration(labelText: "Price"),
                 validator: validateMenuPrice,
               ),
 
               const SizedBox(height: 20),
 
-              // Buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                     child: const Text("Cancel"),
                   ),
-
-                  const SizedBox(width: 10),
-
                   ElevatedButton(
                     onPressed: onSave,
                     child: const Text("Save"),
