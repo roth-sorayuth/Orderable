@@ -16,9 +16,21 @@ class MenuScreen extends StatefulWidget {
 class _MenuScreenState extends State<MenuScreen> {
 
 
-  Future<void> onCreated() async{
-    final newMenu = await showModalBottomSheet(context: context, isScrollControlled: true,builder: (context){return MenuItemForm();});
+  Future<void> onCreated() async {
+  final newMenu = await showModalBottomSheet<MenuItem>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) {
+      return const MenuItemForm();
+    },
+  );
+
+  if (newMenu != null) {
+    setState(() {
+      widget.menuService.addMenuItem(id: newMenu.id,name: newMenu.name, price: newMenu.price, category: newMenu.category,isAvailable: newMenu.isAvailable);
+    });
   }
+}
 
   Widget get content{
     Widget content = const Center(child: Text("No Menu yet"),);

@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:orderly/models/menu_item.dart';
 
 class MenuItemForm extends StatefulWidget {
   const MenuItemForm({super.key});
@@ -12,8 +14,9 @@ class _MenuItemFormState extends State<MenuItemForm> {
 
   final menuIdController = TextEditingController();
   final menuNameController = TextEditingController();
-  final menuCategoryController = TextEditingController();
   final menuPriceController = TextEditingController();
+
+  MenuItemCategory? selectedCategory;
 
   // Validate ID
   String? validateMenuId(String? value) {
@@ -38,9 +41,9 @@ class _MenuItemFormState extends State<MenuItemForm> {
   }
 
   // Validate Category
-  String? validateMenuCategory(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return "Enter menu category";
+  String? validateMenuCategory(MenuItemCategory? value) {
+    if (value == null) {
+      return "Select menu category";
     }
 
     return null;
@@ -65,12 +68,17 @@ class _MenuItemFormState extends State<MenuItemForm> {
     return null;
   }
 
+  // Save Menu
   void onSave() {
     if (_formKey.currentState!.validate()) {
-      print(menuIdController.text);
-      print(menuNameController.text);
-      print(menuCategoryController.text);
-      print(menuPriceController.text);
+      final menu = MenuItem(
+        id: menuIdController.text,
+        name: menuNameController.text,
+        category: selectedCategory!,
+        price: double.parse(menuPriceController.text),
+      );
+
+      Navigator.pop(context, menu);
     }
   }
 
@@ -78,7 +86,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
   void dispose() {
     menuIdController.dispose();
     menuNameController.dispose();
-    menuCategoryController.dispose();
     menuPriceController.dispose();
     super.dispose();
   }
@@ -86,7 +93,9 @@ class _MenuItemFormState extends State<MenuItemForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("New Menu")),
+      appBar: AppBar(
+        title: const Text("New Menu"),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -99,6 +108,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
                 style: TextStyle(fontSize: 20),
               ),
 
+              // ID
               TextFormField(
                 controller: menuIdController,
                 decoration: const InputDecoration(
@@ -107,6 +117,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
                 validator: validateMenuId,
               ),
 
+              // Name
               TextFormField(
                 controller: menuNameController,
                 decoration: const InputDecoration(
@@ -115,17 +126,31 @@ class _MenuItemFormState extends State<MenuItemForm> {
                 validator: validateMenuName,
               ),
 
-              TextFormField(
-                controller: menuCategoryController,
+              // Category Dropdown
+              DropdownButtonFormField<MenuItemCategory>(
                 decoration: const InputDecoration(
                   labelText: "Category",
                 ),
+                items: MenuItemCategory.values.map((category) {
+                  return DropdownMenuItem(
+                    value: category,
+                    child: Text(category.label),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  setState(() {
+                    selectedCategory = value;
+                  });
+                },
                 validator: validateMenuCategory,
               ),
 
+              // Price
               TextFormField(
                 controller: menuPriceController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: "Price",
                 ),
@@ -134,6 +159,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
 
               const SizedBox(height: 20),
 
+              // Buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

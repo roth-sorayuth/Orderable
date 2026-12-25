@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:orderly/ui/screen/menu/menu_screen.dart';
+import 'package:orderly/ui/screen/tables/tables_screen.dart';
 import '../../services/menu_service.dart';
 import '../../services/order_service.dart';
 import '../../services/payment_service.dart';
@@ -65,9 +67,9 @@ class _OrderableAppState extends State<OrderableApp> {
       case Screens.ordersScreen:
         return OrderScreen(orderService: widget.orderService);
       case Screens.tablesScreen:
-        return const Center(child: Text('Tables Screen'));
+        return TablesScreen(tableService: widget.tableService);
       case Screens.menuScreen:
-        return const Center(child: Text('Menu Screen'));
+        return MenuScreen(menuService: widget.menuService);
     }
   }
 
