@@ -9,6 +9,23 @@ class TableTile extends StatelessWidget {
   final RestaurantTable restaurantTable;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
+
+
+  Widget get statusBadge {
+  final isAvailable = restaurantTable.status == TableStatus.available;
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(
+      color: isAvailable ? const Color(0xFF169C52) : const Color(0xFFDC3232),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      isAvailable ? 'Available' : 'Occupied',
+      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+    ),
+  );
+}
   
 
   @override
@@ -25,6 +42,8 @@ class TableTile extends StatelessWidget {
             trailing:Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                statusBadge,
+                SizedBox(width: 8),
                 OutlinedButton(
                   onPressed: onEdit,
                 style: OutlinedButton.styleFrom(
