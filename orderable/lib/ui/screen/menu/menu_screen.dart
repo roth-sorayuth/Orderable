@@ -15,7 +15,7 @@ class MenuScreen extends StatefulWidget {
 
 class _MenuScreenState extends State<MenuScreen> {
 
-  // CREATE
+
   Future<void> onCreated() async {
     final newMenu = await showModalBottomSheet<MenuItem>(
       context: context,
@@ -38,7 +38,7 @@ class _MenuScreenState extends State<MenuScreen> {
     });
   }
 
-  // EDIT
+
   Future<void> onEditMenu(MenuItem menuItem) async {
     final updateMenu = await showModalBottomSheet<MenuItem>(
       context: context,
@@ -61,14 +61,14 @@ class _MenuScreenState extends State<MenuScreen> {
     });
   }
 
-  // DELETE
+
   void onRemoveMenu(MenuItem menuItem) {
     setState(() {
       widget.menuService.removeMenuItem(id: menuItem.id);
     });
   }
 
-  // DISPLAY MENU
+
   Widget get content {
     Widget content = const Center(
       child: Text("No Menu yet"),
@@ -135,9 +135,10 @@ class _MenuScreenState extends State<MenuScreen> {
           ElevatedButton(
             onPressed: onCreated,
 
-            child: Text("Add"),
+            child: Text("Add Menu"),
           ),
         ],
+        backgroundColor: Colors.lightBlue,
       ),
       body: content,
     );

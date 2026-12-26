@@ -45,35 +45,59 @@ class _TablesScreenState extends State<TablesScreen> {
       widget.tableService.removeTable(tableId: restaurantTable.id);
     });
   }
-  Widget get content{
-    Widget content = const Center(child: Text('No items added yet.'));
+  bool canDelete(RestaurantTable table) {
+  if (table.status != TableStatus.occupied) return true;
 
-    List<RestaurantTable> allTable = widget.tableService.tables;
-    if(allTable.isNotEmpty){
-      content =
-       ListView.builder(
-        itemCount: allTable.length,
-        itemBuilder: (context,item){
-        RestaurantTable restaurantTable = widget.tableService.tables[item];
-        return TableTile(
-          restaurantTable: restaurantTable,
-          onEdit: ()=> onEditTable(restaurantTable),
-          onRemove:()=>onRemove(restaurantTable),
-          );
-      });
-    }
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Table ${table.id}  Cannot delete.')),
+  );
+  return false;
+}
 
-    return content;
+Widget get content {
+  final tables = widget.tableService.tables;
 
+  if (tables.isEmpty) {
+    return const Center(child: Text('No tables added yet.'));
   }
+
+  return ListView.builder(
+    itemCount: tables.length,
+    itemBuilder: (context, index) {
+      final table = tables[index];
+
+      return Dismissible(
+        key: ValueKey(table.id),
+        direction: DismissDirection.endToStart, // swipe right to left
+        confirmDismiss: (direction) async => canDelete(table),
+        onDismissed: (direction) => onRemove(table),
+        background: Container(
+          color: Colors.red,
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          child: const Icon(Icons.delete, color: Colors.white),
+        ),
+        child: TableTile(
+          restaurantTable: table,
+          onEdit: () => onEditTable(table),
+          onRemove: () {
+            if (canDelete(table)) onRemove(table);
+          },
+        ),
+      );
+    },
+  );
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        
         actions: [
-          IconButton(onPressed: onCreateTable, icon: Icon(Icons.add))
+          ElevatedButton(onPressed: onCreateTable, child: Text("Add Table"),)
         ],
         title: Text("My Table"),
+        backgroundColor: Colors.lightBlue,
 
       ),
       body: content,
