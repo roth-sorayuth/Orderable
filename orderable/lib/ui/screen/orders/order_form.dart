@@ -94,7 +94,7 @@ class _OrderFormState extends State<OrderForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 250, 249, 249),
+      
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -108,8 +108,8 @@ class _OrderFormState extends State<OrderForm> {
                   IconButton(
                     onPressed: onCancel,
                     icon: const Icon(Icons.chevron_left, size: 28),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                  
+        
                   ),
                   const SizedBox(width: 8),
                   const Text(
@@ -117,7 +117,6 @@ class _OrderFormState extends State<OrderForm> {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF111827),
                     ),
                   ),
                 ],
@@ -143,10 +142,10 @@ class _OrderFormState extends State<OrderForm> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0xFF2A2A2A)),
                         ),
-                        child: DropdownButtonHideUnderline(
+                      
                           child: DropdownButton<String>(
                             padding: EdgeInsets.only(left: 12, right: 12),
-                            isExpanded: true,
+                            isExpanded:true,
                             hint: const Text('Select table'),
                             value: selectedTableId,
                             items: [
@@ -165,7 +164,7 @@ class _OrderFormState extends State<OrderForm> {
                             },
                           ),
                         ),
-                      ),
+                      
                       const SizedBox(height: 20),
 
                       const Text(
@@ -178,7 +177,7 @@ class _OrderFormState extends State<OrderForm> {
                       const SizedBox(height: 8),
                       if (items.isEmpty)
                         const Text(
-                          'No items yet. Tap “Add item” to start.',
+                          'No items yet.',
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF6B7280),
@@ -233,7 +232,7 @@ class _OrderFormState extends State<OrderForm> {
                                   '${item.quantity}',
                                   style: const TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                                  
                                   ),
                                 ),
                                 IconButton(
@@ -249,16 +248,14 @@ class _OrderFormState extends State<OrderForm> {
                       ElevatedButton(
                         onPressed: onAddItem,
                         style: ElevatedButton.styleFrom(
-                          side: const BorderSide(
-                            color: Color(0xFF2A2A2A),
-                            width: 1,
-                          ),
+                          backgroundColor: const Color.fromARGB(255, 8, 28, 240),
+                          
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
 
-                        child: Text('Add Item'),
+                        child: Text('Add Item', style: TextStyle(color: Colors.white),),
                       ),
 
                       const SizedBox(height: 20),
@@ -271,7 +268,7 @@ class _OrderFormState extends State<OrderForm> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                           
                             ),
                           ),
                           Text(
@@ -279,7 +276,7 @@ class _OrderFormState extends State<OrderForm> {
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF111827),
+                              color: Colors.red
                             ),
                           ),
                         ],
@@ -296,14 +293,14 @@ class _OrderFormState extends State<OrderForm> {
                   ElevatedButton(
                     onPressed: onCancel,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 193, 194, 195),
+                   
                     ),
-                    child: Text("Cancel", style: TextStyle(color: Colors.white)),
+                    child: Text("Cancel",),
                   ),
                   SizedBox(width: 10),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      backgroundColor:  const Color.fromARGB(255, 8, 28, 240),
                     ),
 
                     onPressed: isFormValid ? onCreate : null,

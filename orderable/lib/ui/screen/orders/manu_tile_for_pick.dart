@@ -10,8 +10,9 @@ class ManuTileForPick extends StatelessWidget {
     required this.onDecrease,
     required this.onIncrease,
     required this.onAdd,
+    this.existingQuantity = 0
   });
-
+  final int existingQuantity;
   final MenuItem menuItem;
   final int quantity;
   final VoidCallback onDecrease;
@@ -24,10 +25,10 @@ class ManuTileForPick extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: const Color.fromARGB(255, 42, 42, 42)),
+        border: Border.all(color: const Color.fromARGB(255, 88, 87, 87)),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -56,6 +57,8 @@ class ManuTileForPick extends StatelessWidget {
                         : const Color(0xFF9CA3AF),
                   ),
                 ),
+              if(existingQuantity > 0)
+               Text('X${existingQuantity.toStringAsFixed(0)}'),
               ],
             ),
           ),
@@ -64,7 +67,7 @@ class ManuTileForPick extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 border: Border.all(color: const Color.fromARGB(255, 33, 33, 34)),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
