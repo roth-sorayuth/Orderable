@@ -86,12 +86,12 @@ class _OrderableAppState extends State<OrderableApp> {
         bottomNavigationBar: showBottomNav
             ? BottomNavigationBar(
                 currentIndex: currentTabIndex,
-                selectedItemColor: const Color.fromARGB(255, 238, 112, 58),
+                selectedItemColor: const Color.fromARGB(255, 31, 31, 255),
                 unselectedItemColor: const Color(0xFF6B7280),
                 onTap: onTabSelected,
                 items: const [
                   BottomNavigationBarItem(
-                    icon: Icon(Icons.receipt_long, ),
+                    icon: Icon(Icons.receipt_long,),
                     label: 'Orders',
           
                   ),

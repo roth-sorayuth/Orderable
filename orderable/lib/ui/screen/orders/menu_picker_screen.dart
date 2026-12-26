@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 import 'package:orderly/models/order_item.dart';
 import 'package:orderly/ui/screen/orders/manu_tile_for_pick.dart';
-import 'package:orderly/utils/money.dart';
 import 'package:uuid/uuid.dart';
 
 class MenuPickerScreen extends StatefulWidget {
-  const MenuPickerScreen({super.key, required this.menuItems});
+   const MenuPickerScreen({super.key, required this.menuItems, this.existingItems =const []});
 
   final List<MenuItem> menuItems;
+  final List<OrderItem>  existingItems;
+  
 
   @override
   State<MenuPickerScreen> createState() => _MenuPickerScreenState();
@@ -17,10 +18,29 @@ class MenuPickerScreen extends StatefulWidget {
 class _MenuPickerScreenState extends State<MenuPickerScreen> {
   final Uuid _uuid = Uuid();
   final Map<String, int> quantities = {};
-  final List<OrderItem> pickedItems = [];
+
+
+  int getExistingQuantity(String menuItemId) {
+  int total = 0;
+  for (OrderItem item in widget.existingItems) {
+    if (item.menuItemId == menuItemId) {
+      total += item.quantity;
+    }
+  }
+  return total;
+}
 
   int getQuantity(String menuItemId) {
-    return quantities[menuItemId] ?? 1;
+    return quantities[menuItemId] ?? 0;
+  }
+
+  bool get hasSelection {
+    for (int qty in quantities.values) {
+      if (qty > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   void increaseQuantity(String menuItemId) {
@@ -31,21 +51,19 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
 
   void decreaseQuantity(String menuItemId) {
     int current = getQuantity(menuItemId);
-    if (current > 1) {
+    if (current > 0) {
       setState(() {
         quantities[menuItemId] = current - 1;
       });
     }
   }
 
-  void onAddItem(MenuItem menuItem) {
-    int qty = getQuantity(menuItem.id);
-    if (qty <= 0) return;
+  void onSave() {
+    List<OrderItem> pickedItems = [];
 
-    setState(() {
-      
-
-     
+    for (MenuItem menuItem in widget.menuItems) {
+      int qty = getQuantity(menuItem.id);
+      if (menuItem.isAvailable && qty > 0) {
         pickedItems.add(
           OrderItem(
             id: _uuid.v4(),
@@ -55,22 +73,9 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
             quantity: qty,
           ),
         );
-      
+      }
+    }
 
-      quantities[menuItem.id] = 1;
-    });
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Added ${qty}x ${menuItem.name}'),
-          duration: const Duration(seconds: 1),
-        ),
-      );
-  }
-
-  void onSave() {
     Navigator.pop(context, pickedItems);
   }
 
@@ -108,7 +113,6 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-
               Expanded(
                 child: widget.menuItems.isEmpty
                     ? const Center(
@@ -116,7 +120,6 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
                           'No menu items yet.',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Color(0xFF6B7280),
                           ),
                         ),
                       )
@@ -127,33 +130,29 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
 
                           return ManuTileForPick(
                             menuItem: menuItem,
+                            existingQuantity: getExistingQuantity(menuItem.id),
                             quantity: getQuantity(menuItem.id),
                             onDecrease: () => decreaseQuantity(menuItem.id),
                             onIncrease: () => increaseQuantity(menuItem.id),
-                            onAdd: () => onAddItem(menuItem),
+                            onAdd: () => increaseQuantity(menuItem.id),
                           );
                         },
                       ),
               ),
               const SizedBox(height: 16),
-
               Row(
                 children: [
+                
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: pickedItems.isNotEmpty ? onSave : null,
+                      onPressed: hasSelection ? onSave : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF5B3DF5),
                         minimumSize: const Size(0, 50),
-                       
-                        
                       ),
                       child: const Text(
                         'Save',
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontSize: 15, color: Colors.white),
                       ),
                     ),
                   ),
@@ -161,16 +160,15 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: onCancel,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
                         minimumSize: const Size(0, 50),
                       ),
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
                           fontSize: 15,
-                          color: Color.fromARGB(255, 121, 120, 120)
-                          
+                          color: Color.fromARGB(255, 121, 120, 120),
                         ),
                       ),
                     ),

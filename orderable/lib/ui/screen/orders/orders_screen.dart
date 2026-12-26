@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:orderly/ui/screen/orders/order_detail_screen.dart';
 import 'package:orderly/ui/screen/orders/order_form.dart';
 import 'package:orderly/ui/screen/orders/order_tile.dart';
 import '../../../services/order_service.dart';
@@ -41,6 +42,8 @@ void onAddOrder(BuildContext context) async {
 }
 
 
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,10 +56,12 @@ void onAddOrder(BuildContext context) async {
           ElevatedButton(
                         style: ElevatedButton.styleFrom(
                                 padding: const EdgeInsets.all(12),
+                                backgroundColor: Colors.blue
                                 
                             ),
             onPressed: () => onAddOrder(context), 
-                        child: Text('Add order'),
+                        child: Text('Add order',style: TextStyle(color: Colors.white),),
+                        
                         ),
 
         ],
@@ -65,7 +70,19 @@ void onAddOrder(BuildContext context) async {
         itemCount: widget.orderService.orders.length,
         itemBuilder: (context, index) {
           final order = widget.orderService.orders[index];
-          return OrderTile(order: order,index: index);
+          return OrderTile(order: order,index: index, onTap:  () async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OrderDetailScreen(
+            orderService: widget.orderService,
+            order: order,
+            index: index,
+          ),
+        ),
+      );
+      setState(() {});
+    },);
         },
       ),
     );
