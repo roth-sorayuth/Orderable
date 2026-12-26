@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:orderly/ui/screen/menu/menu_item_form.dart';
 import 'table_tile.dart';
 import 'package:orderly/models/restaurant_table.dart';
 import 'table_form.dart';
@@ -26,6 +27,24 @@ class _TablesScreenState extends State<TablesScreen> {
     });
   }
 
+  Future<void> onEditTable(RestaurantTable restaurantTable) async {
+  final updatedTable = await showModalBottomSheet<RestaurantTable>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => TableForm(restaurantTable: restaurantTable),
+  );
+  if (updatedTable == null || !mounted) return;
+
+  setState(() {
+    widget.tableService.updateTable(restaurantTable.id, updatedTable);
+  });
+}
+
+  void onRemove(RestaurantTable restaurantTable){
+    setState(() {
+      widget.tableService.removeTable(tableId: restaurantTable.id);
+    });
+  }
   Widget get content{
     Widget content = const Center(child: Text('No items added yet.'));
 
@@ -36,7 +55,11 @@ class _TablesScreenState extends State<TablesScreen> {
         itemCount: allTable.length,
         itemBuilder: (context,item){
         RestaurantTable restaurantTable = widget.tableService.tables[item];
-        return TableTile(restaurantTable: restaurantTable);
+        return TableTile(
+          restaurantTable: restaurantTable,
+          onEdit: ()=> onEditTable(restaurantTable),
+          onRemove:()=>onRemove(restaurantTable),
+          );
       });
     }
 
