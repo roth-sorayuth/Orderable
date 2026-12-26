@@ -54,17 +54,14 @@ void onAddOrder(BuildContext context) async {
           
 
           ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.all(12),
-                                backgroundColor: Colors.blue
-                                
-                            ),
+                       
             onPressed: () => onAddOrder(context), 
-                        child: Text('Add order',style: TextStyle(color: Colors.white),),
+                        child: Text('Add order',),
                         
                         ),
 
         ],
+        backgroundColor: Colors.lightBlue,
       ),
       body: ListView.builder(
         itemCount: widget.orderService.orders.length,
