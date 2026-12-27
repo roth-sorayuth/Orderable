@@ -3,10 +3,10 @@ import 'package:uuid/uuid.dart';
 
 class TableService {
   final List<RestaurantTable> tables = [
-  RestaurantTable(id: '1', capacity: 4, status: TableStatus.occupied), // Order O-001 is open
-  RestaurantTable(id: '2', capacity: 2),
-  RestaurantTable(id: '3', capacity: 6),
-  RestaurantTable(id: '4', capacity: 4),
+  RestaurantTable(id: '#1', capacity: 4, status: TableStatus.occupied), // Order O-001 is open
+  RestaurantTable(id: '#2', capacity: 2),
+  RestaurantTable(id: '#3', capacity: 6),
+  RestaurantTable(id: '#4', capacity: 4),
 ];
   final Uuid _uuid = Uuid();
 
