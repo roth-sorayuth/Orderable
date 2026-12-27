@@ -8,13 +8,13 @@ import 'package:uuid/uuid.dart';
 
 class MenuService {
   final List<MenuItem> menuItems = [
-  MenuItem(id: 'M-001', name: 'Fried Rice', category: MenuItemCategory.convenience, price: 5.00),
-  MenuItem(id: 'M-002', name: 'Beef Burger', category: MenuItemCategory.convenience, price: 9.00),
-  MenuItem(id: 'M-003', name: 'Iced Latte', category: MenuItemCategory.fruit, price: 3.50),
-  MenuItem(id: 'M-004', name: 'Mango Smoothie', category: MenuItemCategory.hygiene, price: 4.00),
-  MenuItem(id: 'M-005', name: 'French Fries', category: MenuItemCategory.meat, price: 4.50),
+  MenuItem(id: '#1', name: 'Fried Rice', category: MenuItemCategory.convenience, price: 5.00),
+  MenuItem(id: '#2', name: 'Beef Burger', category: MenuItemCategory.convenience, price: 9.00),
+  MenuItem(id: '#3', name: 'Iced Latte', category: MenuItemCategory.fruit, price: 3.50),
+  MenuItem(id: '#4', name: 'Mango Smoothie', category: MenuItemCategory.hygiene, price: 4.00),
+  MenuItem(id: '#5', name: 'French Fries', category: MenuItemCategory.meat, price: 4.50),
   MenuItem(
-    id: 'M-006',
+    id: '#6',
     name: 'Chocolate Cake',
     category: MenuItemCategory.carbs,
     price: 6.50,

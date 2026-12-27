@@ -92,6 +92,7 @@ class _TableFormState extends State<TableForm> {
 
               TextFormField(
                 controller: tableController,
+                readOnly: widget.restaurantTable != null,
                 decoration: const InputDecoration(
                   labelText: "Table ID",
                 ),
