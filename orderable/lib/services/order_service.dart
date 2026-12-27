@@ -7,17 +7,14 @@ import 'package:orderly/services/menu_service.dart';
 import 'package:orderly/services/payment_service.dart';
 import 'package:orderly/services/table_service.dart';
 import 'package:orderly/utils/money.dart';
-import 'package:uuid/uuid.dart';
-
-const _uuid = Uuid();
 
 class OrderService {
   final List<Order> orders = [
     Order(tableId: '#1')
       ..items.addAll([
-        OrderItem(id: '#1', menuItemId: 'M-001', nameSnapshot: 'Fried Rice', priceSnapshot: 5.00, quantity: 2),
-        OrderItem(id: '#2', menuItemId: 'M-002', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 1),
-        OrderItem(id: '#3', menuItemId: 'M-005', nameSnapshot: 'French Fries', priceSnapshot: 4.50, quantity: 1),
+        OrderItem(id: '#1', menuItemId: '#1', nameSnapshot: 'Fried Rice', priceSnapshot: 5.00, quantity: 2),
+        OrderItem(id: '#2', menuItemId: '#2', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 1),
+        OrderItem(id: '#3', menuItemId: '#5', nameSnapshot: 'French Fries', priceSnapshot: 4.50, quantity: 1),
       ]),
     Order(
       tableId: '#11',
@@ -25,15 +22,15 @@ class OrderService {
       paymentId: 'P-001',
       closedAt: DateTime.now(),
     )..items.addAll([
-        OrderItem(id: '#4', menuItemId: 'M-002', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 2),
-        OrderItem(id: '#5', menuItemId: 'M-003', nameSnapshot: 'Iced Latte', priceSnapshot: 3.50, quantity: 2),
+        OrderItem(id: '#4', menuItemId: '#2', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 2),
+        OrderItem(id: '#5', menuItemId: '#3', nameSnapshot: 'Iced Latte', priceSnapshot: 3.50, quantity: 2),
       ]),
     Order(
       tableId: '#12',
       status: OrderStatus.cancelled,
       closedAt: DateTime.now(),
     )..items.addAll([
-        OrderItem(id: '#6', menuItemId: 'M-004', nameSnapshot: 'Mango Smoothie', priceSnapshot: 4.00, quantity: 1),
+        OrderItem(id: '#6', menuItemId: '#4', nameSnapshot: 'Mango Smoothie', priceSnapshot: 4.00, quantity: 1),
       ]),
   ];
 
@@ -118,7 +115,6 @@ class OrderService {
     }
 
     order.items.add(OrderItem(
-      id: _uuid.v4(),
       menuItemId: menuItem.id,
       nameSnapshot: menuItem.name,
       priceSnapshot: menuItem.price,

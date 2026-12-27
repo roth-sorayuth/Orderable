@@ -67,7 +67,7 @@ Widget get content {
 
       return Dismissible(
         key: ValueKey(table.id),
-        direction: DismissDirection.endToStart, // swipe right to left
+        direction: DismissDirection.endToStart, 
         confirmDismiss: (direction) async => canDelete(table),
         onDismissed: (direction) => onRemove(table),
         background: Container(

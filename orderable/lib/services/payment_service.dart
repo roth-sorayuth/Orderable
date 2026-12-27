@@ -1,20 +1,16 @@
 import 'package:orderly/models/payment.dart';
 import 'package:orderly/utils/money.dart';
-import 'package:uuid/uuid.dart';
-
 
 class PaymentService {
   final List<Payment> payments = [
-  Payment(
-    id: 'P-001',
-    orderId: 'O-002',
-    totalAmount: 25.00,
-    amountPaid: 30.00,
-    change: 5.00,
-  ),
-];
-
-  final Uuid _uuid = Uuid();
+    Payment(
+      id: 'P-001',
+      orderId: 'O-002',
+      totalAmount: 25.00,
+      amountPaid: 30.00,
+      change: 5.00,
+    ),
+  ];
 
   Payment processPayment({
     String? paymentId,
@@ -22,8 +18,7 @@ class PaymentService {
     required double amountPaid,
     required double totalOrderPrice,
   }) {
-    String id = (paymentId ?? _uuid.v4()).trim();
-    if (id.isEmpty) {
+    if (paymentId != null && paymentId.trim().isEmpty) {
       throw Exception('Payment id cannot be empty.');
     }
     if (orderId.trim().isEmpty) {
@@ -38,13 +33,10 @@ class PaymentService {
       throw Exception('Total order price must be a valid non-negative number.');
     }
 
-    Payment? existing = _findPaymentOrNull(id: id);
-    if (existing != null) {
-      throw Exception('Payment with id $id already exists.');
-    }
-    Payment? existingForOrder = getPaymentForOrder(orderId: orderId);
+    String cleanOrderId = orderId.trim();
+    Payment? existingForOrder = getPaymentForOrder(orderId: cleanOrderId);
     if (existingForOrder != null) {
-      throw Exception('Order $orderId already has a payment.');
+      throw Exception('Order $cleanOrderId already has a payment.');
     }
 
     double roundedTotal = roundMoney(totalOrderPrice);
@@ -55,12 +47,17 @@ class PaymentService {
 
     double change = roundMoney(roundedPaid - roundedTotal);
     Payment payment = Payment(
-      id: id,
-      orderId: orderId.trim(),
+      id: paymentId?.trim(),
+      orderId: cleanOrderId,
       totalAmount: roundedTotal,
       amountPaid: roundedPaid,
       change: change,
     );
+
+    if (_findPaymentOrNull(id: payment.id) != null) {
+      throw Exception('Payment with id ${payment.id} already exists.');
+    }
+
     payments.add(payment);
     return payment;
   }

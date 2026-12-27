@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 import 'package:orderly/models/order_item.dart';
 import 'package:orderly/ui/screen/orders/manu_tile_for_pick.dart';
-import 'package:uuid/uuid.dart';
+
 
 class MenuPickerScreen extends StatefulWidget {
    const MenuPickerScreen({super.key, required this.menuItems, this.existingItems =const []});
@@ -16,7 +16,7 @@ class MenuPickerScreen extends StatefulWidget {
 }
 
 class _MenuPickerScreenState extends State<MenuPickerScreen> {
-  final Uuid _uuid = Uuid();
+ 
   final Map<String, int> quantities = {};
 
 
@@ -66,7 +66,7 @@ class _MenuPickerScreenState extends State<MenuPickerScreen> {
       if (menuItem.isAvailable && qty > 0) {
         pickedItems.add(
           OrderItem(
-            id: _uuid.v4(),
+           
             menuItemId: menuItem.id,
             nameSnapshot: menuItem.name,
             priceSnapshot: menuItem.price,
