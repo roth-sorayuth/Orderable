@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 
@@ -17,9 +18,20 @@ class _MenuItemFormState extends State<MenuItemForm> {
   final menuNameController = TextEditingController();
   final menuPriceController = TextEditingController();
 
-  MenuItemCategory? selectedCategory;
+  MenuItemCategory selectedCategory = MenuItemCategory.vegetables;
 
   @override
+  void initState() {
+    super.initState();
+
+    if (widget.menuItem != null) {
+      menuIdController.text = widget.menuItem!.id;
+      menuNameController.text = widget.menuItem!.name;
+      menuPriceController.text = widget.menuItem!.price.toString();
+      selectedCategory = widget.menuItem!.category;
+    }
+  }
+
   String? validateMenuId(String? value) {
     if (value == null || value.isEmpty) {
       return "Enter menu ID";
@@ -61,7 +73,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
         name: menuNameController.text,
         category: selectedCategory!,
         price: double.parse(menuPriceController.text),
-        
+        isAvailable: widget.menuItem?.isAvailable ?? true,
       );
 
       Navigator.pop(context, menu);
@@ -105,8 +117,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
               ),
 
               DropdownButtonFormField<MenuItemCategory>(
-                initialValue: selectedCategory,
-                
+                value: selectedCategory,
                 decoration: const InputDecoration(labelText: "Category"),
                 items: MenuItemCategory.values.map((category) {
                   return DropdownMenuItem(
@@ -116,7 +127,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
                 }).toList(),
                 onChanged: (value) {
                   setState(() {
-                    selectedCategory = value;
+                    selectedCategory = value!;
                   });
                 },
                 validator: (value) {
