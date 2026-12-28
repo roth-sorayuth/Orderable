@@ -20,17 +20,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
   MenuItemCategory? selectedCategory;
 
   @override
-  void initState() {
-    super.initState();
-
-    if (widget.menuItem != null) {
-      menuIdController.text = widget.menuItem!.id;
-      menuNameController.text = widget.menuItem!.name;
-      menuPriceController.text = widget.menuItem!.price.toString();
-      selectedCategory = widget.menuItem!.category;
-    }
-  }
-
   String? validateMenuId(String? value) {
     if (value == null || value.isEmpty) {
       return "Enter menu ID";
@@ -72,7 +61,7 @@ class _MenuItemFormState extends State<MenuItemForm> {
         name: menuNameController.text,
         category: selectedCategory!,
         price: double.parse(menuPriceController.text),
-        isAvailable: widget.menuItem?.isAvailable ?? true,
+        
       );
 
       Navigator.pop(context, menu);

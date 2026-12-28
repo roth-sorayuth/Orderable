@@ -16,8 +16,8 @@ class TablesScreen extends StatefulWidget {
 
 class _TablesScreenState extends State<TablesScreen> {
 
-  Future<void> onCreateTable() async {
-    final newTable = await showModalBottomSheet<RestaurantTable>(context: context, isScrollControlled: true,builder: (context){return const TableForm();});
+  void onCreateTable() async {
+    final RestaurantTable? newTable = await showModalBottomSheet<RestaurantTable>(context: context, isScrollControlled: true,builder: (context){return const TableForm();});
 
     if(newTable==null) return;
 
@@ -26,13 +26,13 @@ class _TablesScreenState extends State<TablesScreen> {
     });
   }
 
-  Future<void> onEditTable(RestaurantTable restaurantTable) async {
-  final updatedTable = await showModalBottomSheet<RestaurantTable>(
+ void onEditTable(RestaurantTable restaurantTable) async {
+  final  updatedTable = await showModalBottomSheet<RestaurantTable>(
     context: context,
     isScrollControlled: true,
     builder: (context) => TableForm(restaurantTable: restaurantTable),
   );
-  if (updatedTable == null || !mounted) return;
+  if (updatedTable == null ) return;
 
   setState(() {
     widget.tableService.updateTable(restaurantTable.id, updatedTable);
