@@ -63,11 +63,11 @@ class _TableFormState extends State<TableForm> {
 
   void onSave() {
   if (_formKey.currentState!.validate()) {
-    final old = widget.restaurantTable;
+  
     final table = RestaurantTable(
       id: tableController.text,
       capacity: int.parse(capacityController.text),
-      status: old?.status ?? TableStatus.available,
+      
     );
     Navigator.pop(context, table);
   }

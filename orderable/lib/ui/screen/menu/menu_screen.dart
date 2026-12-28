@@ -16,7 +16,7 @@ class MenuScreen extends StatefulWidget {
 class _MenuScreenState extends State<MenuScreen> {
 
 
-  Future<void> onCreated() async {
+  void onCreated() async {
     final newMenu = await showModalBottomSheet<MenuItem>(
       context: context,
       isScrollControlled: true,
@@ -39,7 +39,7 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
 
-  Future<void> onEditMenu(MenuItem menuItem) async {
+  void onEditMenu(MenuItem menuItem) async {
     final updateMenu = await showModalBottomSheet<MenuItem>(
       context: context,
       isScrollControlled: true,
