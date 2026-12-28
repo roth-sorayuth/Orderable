@@ -54,7 +54,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header
               Row(
                 children: [
                   IconButton(
@@ -76,7 +75,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Total card
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -107,7 +105,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Amount paid input
               const Text(
                 'Amount paid',
                 style: TextStyle(
@@ -117,9 +114,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 6),
               TextField(
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
@@ -138,7 +133,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               const SizedBox(height: 8),
 
-              // Validation message or Change row
+          
               if (showMessage && !isAmountValid)
                 const Text(
                   'Not enough money to pay.',

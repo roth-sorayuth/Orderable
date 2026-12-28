@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:orderly/models/menu_item.dart';
 
@@ -32,17 +31,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
     }
   }
 
-  String? validateMenuId(String? value) {
-    if (value == null || value.isEmpty) {
-      return "Enter menu ID";
-    }
-
-    if (!value.startsWith("#")) {
-      return "Menu ID must start with #";
-    }
-
-    return null;
-  }
 
   String? validateMenuName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -103,12 +91,6 @@ class _MenuItemFormState extends State<MenuItemForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: menuIdController,
-                decoration: const InputDecoration(labelText: "ID"),
-                validator: validateMenuId,
-                readOnly: widget.menuItem != null,
-              ),
 
               TextFormField(
                 controller: menuNameController,
