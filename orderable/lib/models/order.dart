@@ -12,14 +12,12 @@ class Order {
   final String tableId;
   List<OrderItem> items = [];
   OrderStatus status;
-  String? paymentId;
   final DateTime createdAt;
   DateTime? closedAt;
 
   Order({
     required this.tableId,
     this.status = OrderStatus.open,
-    this.paymentId,
     DateTime? createdAt,
     this.closedAt,
   }) : createdAt = createdAt ?? DateTime.now(), id = uuid.v4() ;

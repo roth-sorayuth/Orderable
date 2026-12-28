@@ -19,7 +19,7 @@ class OrderService {
     Order(
       tableId: '#11',
       status: OrderStatus.paid,
-      paymentId: 'P-001',
+    
       closedAt: DateTime.now(),
     )..items.addAll([
         OrderItem(id: '#4', menuItemId: '#2', nameSnapshot: 'Beef Burger', priceSnapshot: 9.00, quantity: 2),
@@ -158,14 +158,14 @@ class OrderService {
       throw Exception('Cannot pay an empty order.');
     }
 
-    Payment payment = paymentService.processPayment(
+    paymentService.processPayment(
       paymentId: paymentId,
       orderId: order.id,
       amountPaid: amountPaid,
       totalOrderPrice: order.totalAmount,
     );
 
-    order.paymentId = payment.id;
+    
     order.status = OrderStatus.paid;
     order.closedAt = DateTime.now();
     _setTableStatus(order.tableId, TableStatus.available);
